@@ -1,0 +1,742 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Consulta de rendimiento académico</title>
+
+  <style>
+    :root {
+      color-scheme: dark;
+      --fondo: #080e1c;
+      --panel: #101a2d;
+      --borde: #26334b;
+      --texto: #edf3ff;
+      --secundario: #a9b8d0;
+      --azul: #79aeff;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: system-ui, sans-serif;
+      color: var(--texto);
+      background:
+        radial-gradient(ellipse at top right, #17325a 0, transparent 50%),
+        var(--fondo);
+      min-height: 100vh;
+    }
+
+    main {
+      width: min(1080px, 92%);
+      margin: 0 auto;
+      padding: 56px 0;
+    }
+
+    .etiqueta {
+      color: var(--azul);
+      font-size: .8rem;
+      font-weight: 700;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+    }
+
+    h1 {
+      font-size: clamp(2rem, 5vw, 3.3rem);
+      letter-spacing: -.04em;
+      margin: 14px 0;
+      line-height: 1.1;
+    }
+
+    .introduccion {
+      color: var(--secundario);
+      max-width: 650px;
+      line-height: 1.7;
+      margin-bottom: 32px;
+    }
+
+    .contenido {
+      display: grid;
+      grid-template-columns: 1.2fr 1fr;
+      gap: 24px;
+      align-items: start;
+    }
+
+    .panel {
+      background: var(--panel);
+      border: 1px solid var(--borde);
+      border-radius: 20px;
+      padding: 28px;
+      box-shadow: 0 18px 50px #0002;
+    }
+
+    h2 { margin: 0 0 10px; font-size: 1.2rem; }
+
+    .ayuda {
+      color: var(--secundario);
+      font-size: .9rem;
+      line-height: 1.6;
+    }
+
+    fieldset {
+      border: 0;
+      padding: 0;
+      margin: 22px 0 0;
+      min-width: 0;
+    }
+
+    .campos {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+    }
+
+    .ancho { grid-column: 1 / -1; }
+
+    label {
+      display: grid;
+      gap: 9px;
+      font-size: .9rem;
+    }
+
+    input[type="number"], select {
+      width: 100%;
+      background: #0a1323;
+      color: var(--texto);
+      border: 1px solid #35445f;
+      border-radius: 10px;
+      padding: 12px;
+      font: inherit;
+    }
+
+    input:focus-visible, select:focus-visible, button:focus-visible {
+      outline: 3px solid var(--azul);
+      outline-offset: 3px;
+    }
+
+    .opciones {
+      display: grid;
+      gap: 14px;
+      margin: 24px 0;
+    }
+
+    .opciones label {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+    }
+
+    input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--azul);
+      flex-shrink: 0;
+    }
+
+    .acciones { display: flex; gap: 12px; }
+
+    button {
+      border: 0;
+      border-radius: 10px;
+      padding: 13px 18px;
+      font: inherit;
+      font-weight: 650;
+      cursor: pointer;
+    }
+
+    button[type="submit"] {
+      background: var(--azul);
+      color: #071329;
+      flex: 1;
+    }
+
+    button[type="reset"] {
+      background: #23314b;
+      color: var(--texto);
+    }
+
+    fieldset:disabled { opacity: .65; }
+    fieldset:disabled button { cursor: wait; }
+
+    #estado {
+      min-height: 1.5em;
+      margin: 16px 0 0;
+      color: var(--secundario);
+      font-size: .9rem;
+    }
+
+    #estado.error { color: #ffb2b2; }
+
+    .nota {
+      font-size: clamp(3.5rem, 8vw, 5.5rem);
+      font-weight: 750;
+      letter-spacing: -.06em;
+      line-height: 1.2;
+      margin: 24px 0 0;
+    }
+
+    .escala { color: var(--secundario); margin-bottom: 28px; }
+
+    .alerta {
+      padding: 16px;
+      border-radius: 12px;
+      background: #1c2940;
+      font-weight: 650;
+    }
+
+    .alerta[data-tipo="atencion"] {
+      background: #432e20;
+      color: #ffd6a6;
+    }
+
+    .alerta[data-tipo="normal"] {
+      background: #143a34;
+      color: #a9eedb;
+    }
+
+    .separador {
+      border-top: 1px solid var(--borde);
+      margin-top: 24px;
+      padding-top: 16px;
+    }
+
+    @media (max-width: 760px) {
+      main { padding-top: 32px; }
+      .contenido { grid-template-columns: 1fr; }
+      .panel { padding: 22px; }
+    }
+
+    @media (max-width: 400px) {
+      .campos { grid-template-columns: 1fr; }
+      .acciones { flex-direction: column; }
+    }
+    /* Fondo de la biblioteca */
+body {
+  background-color: #08121c;
+  background-image:
+    linear-gradient(
+      rgba(3, 10, 17, 0.12),
+      rgba(3, 10, 17, 0.28)
+    ),
+    url("./assets/biblioteca.png");
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  background-attachment: fixed;
+}
+
+/* Situar la consulta sobre el espacio central */
+main {
+  width: min(1040px, 60vw);
+  padding: clamp(115px, 18vh, 180px) 0 32px;
+}
+
+.etiqueta {
+  color: #9cecf5;
+  font-size: 0.7rem;
+  letter-spacing: 0.14em;
+}
+
+h1 {
+  font-size: clamp(1.5rem, 2.5vw, 2.3rem);
+  margin: 8px 0;
+  text-shadow: 0 2px 16px rgba(0, 0, 0, 0.55);
+}
+
+.introduccion {
+  font-size: 0.88rem;
+  line-height: 1.5;
+  color: #e0e9ef;
+  margin: 0 0 20px;
+  max-width: 720px;
+}
+
+.contenido {
+  grid-template-columns: 1.15fr 1fr;
+  gap: 18px;
+}
+
+/* Paneles de cristal oscuro */
+.panel {
+  padding: 20px;
+  background: rgba(8, 20, 31, 0.86);
+  border: 1px solid rgba(151, 225, 239, 0.25);
+  border-radius: 16px;
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  box-shadow:
+    0 18px 45px rgba(0, 0, 0, 0.3),
+    inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+
+h2 {
+  font-size: 1.05rem;
+  margin-bottom: 8px;
+}
+
+.ayuda {
+  font-size: 0.82rem;
+  line-height: 1.5;
+  margin: 8px 0;
+  color: #bfcedb;
+}
+
+fieldset {
+  margin-top: 16px;
+}
+
+.campos {
+  gap: 12px;
+}
+
+label {
+  font-size: 0.82rem;
+  gap: 7px;
+}
+
+input[type="number"], select {
+  padding: 10px;
+  background: rgba(5, 16, 27, 0.85);
+  border-color: #435b6b;
+}
+
+.opciones {
+  gap: 11px;
+  margin: 18px 0;
+}
+
+input[type="checkbox"] {
+  accent-color: #71dbe8;
+}
+
+button {
+  padding: 11px 14px;
+  font-size: 0.85rem;
+}
+
+button[type="submit"] {
+  background: #85e0eb;
+  color: #08232b;
+  box-shadow: 0 4px 18px rgba(60, 214, 234, 0.12);
+}
+
+button[type="submit"]:hover {
+  background: #a3edf4;
+}
+
+button[type="reset"] {
+  background: #253b4a;
+}
+
+.nota {
+  color: #e9fcff;
+  font-size: clamp(3.4rem, 6vw, 5rem);
+  margin-top: 22px;
+}
+
+.escala {
+  font-size: 0.82rem;
+  margin-bottom: 22px;
+}
+
+.alerta {
+  font-size: 0.87rem;
+  padding: 14px;
+}
+
+.separador {
+  margin-top: 20px;
+  padding-top: 14px;
+}
+
+#estado {
+  font-size: 0.8rem;
+  margin-top: 12px;
+}
+
+/* Adaptación a pantallas pequeñas */
+@media (max-width: 1100px) {
+  main {
+    width: min(900px, 88%);
+    padding-top: 110px;
+  }
+}
+
+@media (max-width: 760px) {
+  main {
+    width: 92%;
+    padding-top: 90px;
+  }
+
+  .contenido {
+    grid-template-columns: 1fr;
+  }
+
+  .panel {
+    background: rgba(8, 20, 31, 0.94);
+  }
+
+  h1 {
+    font-size: 1.8rem;
+  }
+}
+/* Paleta suave */
+:root {
+  --texto: #f4f5ef;
+  --secundario: #d5dfd9;
+  --azul: #b7e5d5;
+}
+
+body {
+  background-image:
+    linear-gradient(
+      rgba(8, 19, 21, 0.08),
+      rgba(8, 19, 21, 0.18)
+    ),
+    url("./assets/biblioteca.png");
+}
+
+/* Cristal ahumado más transparente */
+.panel {
+  background: linear-gradient(
+    145deg,
+    rgba(48, 69, 68, 0.54),
+    rgba(20, 39, 42, 0.46)
+  );
+
+  border: 1px solid rgba(221, 242, 231, 0.28);
+  border-radius: 18px;
+
+  backdrop-filter: blur(9px) saturate(0.9);
+  -webkit-backdrop-filter: blur(9px) saturate(0.9);
+
+  box-shadow:
+    0 12px 32px rgba(5, 15, 17, 0.18),
+    inset 0 1px 0 rgba(255, 255, 255, 0.16);
+}
+
+h1, h2, label {
+  color: #f4f5ef;
+}
+
+.etiqueta {
+  color: #c7eee1;
+}
+
+.introduccion,
+.ayuda,
+.escala,
+#estado {
+  color: #dce5de;
+}
+
+/* Campos translúcidos */
+input[type="number"],
+select {
+  background: rgba(13, 32, 35, 0.48);
+  border: 1px solid rgba(204, 230, 216, 0.32);
+  color: #f4f5ef;
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.08);
+}
+
+/* Fondo legible para el menú desplegable */
+select option {
+  background: #283e40;
+  color: #f4f5ef;
+}
+
+input:focus-visible,
+select:focus-visible,
+button:focus-visible {
+  outline: 2px solid #b7e5d5;
+  outline-offset: 3px;
+}
+
+input[type="checkbox"] {
+  accent-color: #b7e5d5;
+}
+
+/* Botones suaves */
+button[type="submit"] {
+  background: #b7dfcf;
+  color: #193830;
+  border: 1px solid rgba(231, 255, 243, 0.4);
+  box-shadow: 0 4px 16px rgba(151, 220, 191, 0.12);
+  transition: background 180ms ease, box-shadow 180ms ease;
+}
+
+button[type="submit"]:hover {
+  background: #cceadd;
+  box-shadow: 0 5px 20px rgba(151, 220, 191, 0.2);
+}
+
+button[type="reset"] {
+  background: rgba(185, 215, 202, 0.16);
+  border: 1px solid rgba(215, 239, 226, 0.25);
+  color: #edf4ec;
+}
+
+button[type="reset"]:hover {
+  background: rgba(185, 215, 202, 0.25);
+}
+
+/* Resultado y alertas */
+.nota {
+  color: #f5f3e9;
+  text-shadow: 0 2px 14px rgba(0, 0, 0, 0.12);
+}
+
+.alerta,
+.alerta[data-tipo="neutral"] {
+  background: rgba(193, 220, 207, 0.15);
+  border: 1px solid rgba(211, 234, 220, 0.18);
+  color: #e6efe7;
+}
+
+.alerta[data-tipo="atencion"] {
+  background: rgba(103, 72, 37, 0.55);
+  border-color: rgba(244, 200, 138, 0.32);
+  color: #ffe1ae;
+}
+
+.alerta[data-tipo="normal"] {
+  background: rgba(36, 80, 63, 0.52);
+  border-color: rgba(161, 226, 189, 0.3);
+  color: #d1f2dc;
+}
+
+.separador {
+  border-color: rgba(215, 235, 222, 0.22);
+}
+
+#estado.error {
+  color: #ffd2c9;
+}
+
+/* Refuerzo de lectura en pantallas pequeñas */
+@media (max-width: 760px) {
+  .panel {
+    background: rgba(27, 47, 48, 0.78);
+  }
+}
+  </style>
+</head>
+
+<body>
+  <main>
+    <header>
+      <span class="etiqueta">Proyecto de machine learning</span>
+      <h1>Consulta de rendimiento académico</h1>
+      <p class="introduccion">
+        Estima la nota final e identifica señales de bajo rendimiento
+        utilizando información disponible al finalizar el primer periodo.
+      </p>
+    </header>
+
+    <div class="contenido">
+      <section class="panel">
+        <h2>Datos del estudiante</h2>
+        <p class="ayuda">Completa los campos para generar una consulta.</p>
+
+        <form id="formulario">
+          <fieldset id="campos" aria-label="Datos para la predicción">
+            <div class="campos">
+              <label class="ancho">
+                Asignatura
+                <select name="asignatura">
+                  <option>Matemáticas</option>
+                  <option>Portugués</option>
+                </select>
+              </label>
+
+              <label>
+                Nota del primer periodo
+                <input name="G1" type="number"
+                       min="0" max="20" step="1" value="8" required>
+              </label>
+
+              <label>
+                Reprobaciones previas
+                <input name="failures" type="number"
+                       min="0" max="3" step="1" value="1" required>
+              </label>
+
+              <label class="ancho">
+                Tiempo de estudio semanal
+                <select name="studytime">
+                  <option value="1">Menos de 2 horas</option>
+                  <option value="2" selected>Entre 2 y 5 horas</option>
+                  <option value="3">Entre 5 y 10 horas</option>
+                  <option value="4">Más de 10 horas</option>
+                </select>
+              </label>
+            </div>
+
+            <div class="opciones">
+              <label>
+                <input name="schoolsup" type="checkbox" checked>
+                Recibe apoyo educativo escolar
+              </label>
+              <label>
+                <input name="famsup" type="checkbox" checked>
+                Recibe apoyo educativo familiar
+              </label>
+              <label>
+                <input name="higher" type="checkbox" checked>
+                Desea continuar estudios superiores
+              </label>
+              <label>
+                <input name="internet" type="checkbox" checked>
+                Tiene internet en casa
+              </label>
+            </div>
+
+            <div class="acciones">
+              <button id="consultar" type="submit">Generar predicción</button>
+              <button type="reset">Restablecer</button>
+            </div>
+          </fieldset>
+
+          <p id="estado" role="status"></p>
+        </form>
+      </section>
+
+      <section class="panel" aria-labelledby="titulo-resultado">
+        <h2 id="titulo-resultado">Resultado de la consulta</h2>
+        <p id="asignatura-resultado" class="ayuda">
+          Selecciona una asignatura y completa el formulario.
+        </p>
+
+        <div id="nota" class="nota">—</div>
+        <div class="escala">Nota final estimada · escala de 0 a 20</div>
+
+        <div id="alerta" class="alerta" data-tipo="neutral">
+          Sin consulta
+        </div>
+
+        <p id="interpretacion" class="ayuda">
+          Aquí aparecerá la interpretación de la alerta.
+        </p>
+
+        <div class="separador ayuda">
+          La nota y la alerta proceden de modelos distintos.
+          Pueden discrepar cerca del umbral de 10 puntos.
+          Las estimaciones orientan el apoyo académico.
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <script>
+    const API_URL = "http://127.0.0.1:8000";
+
+    const formulario = document.querySelector("#formulario");
+    const campos = document.querySelector("#campos");
+    const boton = document.querySelector("#consultar");
+    const estado = document.querySelector("#estado");
+    const nota = document.querySelector("#nota");
+    const alerta = document.querySelector("#alerta");
+    const interpretacion = document.querySelector("#interpretacion");
+    const asignaturaResultado =
+      document.querySelector("#asignatura-resultado");
+
+    function limpiarResultado() {
+      nota.textContent = "—";
+      alerta.textContent = "Sin consulta";
+      alerta.dataset.tipo = "neutral";
+      asignaturaResultado.textContent = "Genera una nueva predicción.";
+      interpretacion.textContent =
+        "Aquí aparecerá la interpretación de la alerta.";
+      estado.textContent = "";
+      estado.className = "";
+    }
+
+    formulario.addEventListener("input", limpiarResultado);
+    formulario.addEventListener("reset", limpiarResultado);
+
+    formulario.addEventListener("submit", async (evento) => {
+      evento.preventDefault();
+      if (campos.disabled) return;
+
+      const datos = new FormData(formulario);
+
+      const consulta = {
+        asignatura: datos.get("asignatura"),
+        G1: Number(datos.get("G1")),
+        studytime: Number(datos.get("studytime")),
+        failures: Number(datos.get("failures")),
+        schoolsup: datos.has("schoolsup") ? "yes" : "no",
+        famsup: datos.has("famsup") ? "yes" : "no",
+        higher: datos.has("higher") ? "yes" : "no",
+        internet: datos.has("internet") ? "yes" : "no"
+      };
+
+      limpiarResultado();
+      campos.disabled = true;
+      boton.textContent = "Consultando…";
+      estado.textContent = "Generando la predicción.";
+
+      const controlador = new AbortController();
+      const temporizador = setTimeout(() => controlador.abort(), 30000);
+
+      try {
+        const respuesta = await fetch(`${API_URL}/api/predecir`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(consulta),
+          signal: controlador.signal
+        });
+
+        if (!respuesta.ok) {
+          throw new Error(`El servicio respondió con código ${respuesta.status}.`);
+        }
+
+        const resultado = await respuesta.json();
+
+        if (
+          !Number.isFinite(resultado.nota_estimada) ||
+          typeof resultado.alerta_bajo_rendimiento !== "boolean"
+        ) {
+          throw new Error("El servicio devolvió una respuesta inesperada.");
+        }
+
+        asignaturaResultado.textContent = resultado.asignatura;
+        nota.textContent = resultado.nota_estimada.toFixed(2);
+
+        const hayAlerta = resultado.alerta_bajo_rendimiento;
+
+        alerta.textContent = hayAlerta
+          ? "Alerta de bajo rendimiento"
+          : "Sin alerta del modelo";
+
+        alerta.dataset.tipo = hayAlerta ? "atencion" : "normal";
+
+        interpretacion.textContent = hayAlerta
+          ? "El modelo señala posible bajo rendimiento. Conviene revisar las necesidades de apoyo."
+          : "El modelo no activó la alerta en esta consulta. Continúa con el seguimiento académico.";
+
+        if (resultado.nota_fuera_de_escala) {
+          interpretacion.textContent +=
+            " La nota estimada quedó fuera de 0–20 y requiere revisión.";
+        }
+
+        estado.textContent = "Consulta completada.";
+      } catch (error) {
+        estado.className = "error";
+
+        estado.textContent = error.name === "AbortError"
+          ? "La consulta tardó demasiado. Inténtalo nuevamente."
+          : error instanceof TypeError
+            ? "No se pudo conectar con el servicio. Comprueba que el backend sigue abierto."
+            : error.message;
+      } finally {
+        clearTimeout(temporizador);
+        campos.disabled = false;
+        boton.textContent = "Generar predicción";
+      }
+    });
+  </script>
+</body>
+</html>
