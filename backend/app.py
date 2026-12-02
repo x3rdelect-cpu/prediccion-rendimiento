@@ -33,7 +33,8 @@ app.add_middleware(
     CORSMiddleware,
     allow_origins=[
         "http://localhost:5500",
-        "http://127.0.0.1:5500"
+        "http://127.0.0.1:5500",
+        "https://prediccion-rendimiento-frontend.vercel.app"
     ],
     allow_methods=["GET", "POST"],
     allow_headers=["Content-Type"]
