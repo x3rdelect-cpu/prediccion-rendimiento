@@ -630,7 +630,7 @@ button[type="reset"]:hover {
   </main>
 
   <script>
-    const API_URL = "http://127.0.0.1:8000";
+    const API_URL = "https://prediccion-rendimiento-ibiw.onrender.com";
 
     const formulario = document.querySelector("#formulario");
     const campos = document.querySelector("#campos");
@@ -679,7 +679,7 @@ button[type="reset"]:hover {
       estado.textContent = "Generando la predicción.";
 
       const controlador = new AbortController();
-      const temporizador = setTimeout(() => controlador.abort(), 30000);
+      const temporizador = setTimeout(() => controlador.abort(), 90000);
 
       try {
         const respuesta = await fetch(`${API_URL}/api/predecir`, {
